@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>PartsWaale — Admin Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="config.js"></script>
+    <script src="js/core.js" defer></script>
+    <script src="js/orders.js" defer></script>
+    <script src="js/categories.js" defer></script>
+    <script src="js/products.js" defer></script>
+  </head>
+  <body>
+    <!-- ════════════ LOGIN ════════════ -->
+    <div id="loginScreen">
+      <div class="login-card">
+        <div class="login-logo">
+          <div class="icon"><i class="fas fa-microchip"></i></div>
+          <span>Parts<span class="dot">Waale</span></span>
+        </div>
+        <h1 class="login-title">Welcome back</h1>
+        <p class="login-sub">Sign in to your admin account</p>
+        <form onsubmit="doLogin(event)">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="you@example.com"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Enter password"
+                autocomplete="current-password"
+                required
+              />
+              <span class="toggle-password" onclick="togglePassword()">
+                <i class="fa-solid fa-eye" id="eyeIcon"></i>
+              </span>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="btn btn-primary btn-full"
+            id="loginBtn"
+            style="margin-top: 8px"
+          >
+            <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ════════════ APP SHELL ════════════ -->
+    <div id="appShell">
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <div class="icon"><i class="fas fa-microchip"></i></div>
+          <span>Parts<span class="dot">Waale</span></span>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="sidebar-section-label">Overview</div>
+          <div
+            class="nav-item active"
+            data-page="dashboard"
+            onclick="showPage('dashboard', this)"
+          >
+            <i class="fas fa-chart-pie"></i> Dashboard
+          </div>
+          <div
+            class="nav-item"
+            data-page="orders"
+            onclick="showPage('orders', this)"
+          >
+            <i class="fas fa-box"></i> Orders
+            <span class="nav-badge" id="ordersNavBadge" style="display: none"
+              >0</span
+            >
+          </div>
+
+          <div class="sidebar-section-label">Catalogue</div>
+          <div
+            class="nav-item"
+            data-page="categories"
+            onclick="showPage('categories', this)"
+          >
+            <i class="fas fa-tags"></i> Categories
+          </div>
+          <div
+            class="nav-item"
+            data-page="products"
+            onclick="showPage('products', this)"
+          >
+            <i class="fas fa-microchip"></i> Items
+          </div>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="admin-profile">
+            <div class="avatar" id="sidebarAvatar">AD</div>
+            <div class="admin-info">
+              <div class="name" id="sidebarName">Admin</div>
+              <div class="role" id="sidebarEmail"></div>
+            </div>
+            <span class="role-badge super" id="sidebarBadge">Admin</span>
+          </div>
+          <div class="nav-item" onclick="doLogout()" style="margin-top: 4px">
+            <i class="fas fa-right-from-bracket"></i> Logout
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-content">
+        <header class="topbar">
+          <div style="display: flex; align-items: center">
+            <div
+              class="topbar-icon-btn mobile-toggle"
+              onclick="document.body.classList.toggle('nav-open')"
+            >
+              <i class="fas fa-bars"></i>
+            </div>
+            <div class="topbar-title" id="topbarTitle">Dashboard</div>
+          </div>
+          <div class="topbar-right">
+            <div
+              class="topbar-icon-btn"
+              title="Refresh"
+              onclick="refreshCurrentPage()"
+            >
+              <i class="fas fa-rotate"></i>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <!-- ══ DASHBOARD ══ -->
+          <div class="page active" id="page-dashboard">
+            <div class="stats-grid">
+              <div class="stat-card orange">
+                <div class="stat-icon orange">
+                  <i class="fas fa-indian-rupee-sign"></i>
+                </div>
+                <div class="stat-value" id="dRevToday">₹0</div>
+                <div class="stat-label">Revenue Today</div>
+              </div>
+              <div class="stat-card green">
+                <div class="stat-icon green">
+                  <i class="fas fa-box-open"></i>
+                </div>
+                <div class="stat-value" id="dOrdersToday">0</div>
+                <div class="stat-label">Orders Today</div>
+              </div>
+              <div class="stat-card yellow">
+                <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+                <div class="stat-value" id="dPending">0</div>
+                <div class="stat-label">Pending Confirmation</div>
+              </div>
+              <div class="stat-card blue">
+                <div class="stat-icon blue"><i class="fas fa-wallet"></i></div>
+                <div class="stat-value" id="dUnpaid">0</div>
+                <div class="stat-label">Payment Pending</div>
+              </div>
+            </div>
+
+            <div class="dashboard-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Sales</div>
+                    <div class="card-subtitle">Cancelled orders excluded</div>
+                  </div>
+                </div>
+                <div id="dSales"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Top Items</div>
+                    <div class="card-subtitle">Last 30 days by units sold</div>
+                  </div>
+                </div>
+                <div id="dTop"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Low Stock</div>
+                    <div class="card-subtitle" id="dLowSub">
+                      Items running out
+                    </div>
+                  </div>
+                </div>
+                <div id="dLow"></div>
+              </div>
+
+              <div class="card span3 recent-orders-card">
+                <div class="card-header">
+                  <div class="card-title">Recent Orders</div>
+                  <button
+                    class="btn btn-secondary btn-sm"
+                    onclick="
+                      showPage(
+                        'orders',
+                        document.querySelector('[data-page=orders]'),
+                      )
+                    "
+                  >
+                    View all
+                  </button>
+                </div>
+                <div class="table-scroll">
+                  <table class="orders-table">
+                    <thead>
+                      <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Placed</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dRecent"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══ ORDERS ══ -->
+          <div class="page" id="page-orders">
+            <div class="page-header">
+              <div>
+                <h2>Orders</h2>
+                <p>Track and manage every customer order</p>
+              </div>
+            </div>
+            <div class="tabs wrap" id="orderTabs"></div>
+            <div class="table-card">
+              <div class="table-toolbar">
+                <div class="search-box">
+                  <i class="fas fa-magnifying-glass"></i>
+                  <input
+                    type="text"
+                    id="orderSearch"
+                    placeholder="Order no, name, phone, email…"
+                    oninput="onOrderSearch(this.value)"
+                  />
+                </div>
+                <div class="toolbar-group">
+                  <select
+                    class="filter-select"
+                    id="orderPayment"
+                    onchange="setOrderFilter('payment', this.value)"
+                  >
+                    <option value="">All payments</option>
+                    <option value="pending">Payment pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="failed">Failed</option>
+                    <option value="refunded">Refunded</option>
+                  </select>
+                  <input
+                    type="date"
+                    class="filter-input"
+                    id="orderFrom"
+                    onchange="setOrderFilter('from', this.value)"
+                    title="From"
+                  />
+                  <input
+                    type="date"
+                    class="filter-input"
+                    id="orderTo"
+                    onchange="setOrderFilter('to', this.value)"
+                    title="To"
+                  />
+                  <button
+                    class="btn btn-secondary btn-sm"
+                    onclick="clearOrderFilters()"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Placed</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Total</th>
+                      <th>Payment</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersBody"></tbody>
+                </table>
+              </div>
+              <div class="pager" id="ordersPager"></div>
+            </div>
+          </div>
+
+          <!-- ══ CATEGORIES ══ -->
+          <div class="page" id="page-categories">
+            <div class="page-header">
+              <div>
+                <h2>Categories</h2>
+                <p>Categories and their sub-categories</p>
+              </div>
+              <div
+                style="display: flex; gap: 10px; flex-wrap: wrap"
+                class="admin-only"
+              >
+                <button
+                  class="btn btn-secondary"
+                  onclick="openCategoryModal({ mode: 'sub' })"
+                >
+                  <i class="fas fa-diagram-project"></i> Add Sub-category
+                </button>
+                <button class="btn btn-primary" onclick="openCategoryModal()">
+                  <i class="fas fa-plus"></i> Add Category
+                </button>
+              </div>
+            </div>
+            <div class="table-card">
+              <div class="table-toolbar">
+                <div class="search-box">
+                  <i class="fas fa-magnifying-glass"></i>
+                  <input
+                    type="text"
+                    id="categorySearch"
+                    placeholder="Search categories…"
+                    oninput="renderCategories()"
+                  />
+                </div>
+                <div
+                  class="muted"
+                  id="categoryCount"
+                  style="font-size: 12px"
+                ></div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Items</th>
+                      <th>Sort</th>
+                      <th>Status</th>
+                      <th class="admin-only">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categoriesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══ ITEMS (PRODUCTS) ══ -->
+          <div class="page" id="page-products">
+            <div class="page-header">
+              <div>
+                <h2>Items</h2>
+                <p>Add and manage your products</p>
+              </div>
+              <button
+                class="btn btn-primary admin-only"
+                onclick="openProductModal()"
+              >
+                <i class="fas fa-plus"></i> Add Item
+              </button>
+            </div>
+            <div class="table-card">
+              <div class="table-toolbar">
+                <div class="search-box">
+                  <i class="fas fa-magnifying-glass"></i>
+                  <input
+                    type="text"
+                    id="productSearch"
+                    placeholder="Search title or SKU…"
+                    oninput="onProductSearch(this.value)"
+                  />
+                </div>
+                <div class="toolbar-group">
+                  <select
+                    class="filter-select"
+                    id="productCategory"
+                    onchange="setProductFilter('category_id', this.value)"
+                  >
+                    <option value="">All categories</option>
+                  </select>
+                  <select
+                    class="filter-select"
+                    id="productStatus"
+                    onchange="setProductFilter('status', this.value)"
+                  >
+                    <option value="">All status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Hidden</option>
+                    <option value="trashed">Deleted</option>
+                  </select>
+                  <select
+                    class="filter-select"
+                    id="productStock"
+                    onchange="setProductFilter('stock', this.value)"
+                  >
+                    <option value="">All stock</option>
+                    <option value="in">In stock</option>
+                    <option value="low">Low stock</option>
+                    <option value="out">Out of stock</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Category</th>
+                      <th>Price</th>
+                      <th>Stock</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsBody"></tbody>
+                </table>
+              </div>
+              <div class="pager" id="productsPager"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ MODALS ════════════ -->
+
+    <!-- Order detail -->
+    <div class="modal-overlay" id="orderModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3 id="orderModalTitle">Order</h3>
+          <div class="modal-close" onclick="closeModal('orderModal')">
+            <i class="fas fa-xmark"></i>
+          </div>
+        </div>
+        <div id="orderModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Category -->
+    <div class="modal-overlay" id="categoryModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="categoryModalTitle">Add Category</h3>
+          <div class="modal-close" onclick="closeModal('categoryModal')">
+            <i class="fas fa-xmark"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Name</label>
+          <input
+            type="text"
+            id="catName"
+            placeholder="e.g. Laptop Batteries"
+            maxlength="150"
+          />
+        </div>
+        <div class="form-group">
+          <label id="catParentLabel">Parent category</label>
+          <select id="catParent"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Sort order</label>
+            <input type="number" id="catSort" min="0" max="32000" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Visible in store</label>
+            <div class="toggle-group" style="padding-top: 10px">
+              <label class="toggle">
+                <input type="checkbox" id="catActive" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Image (optional)</label>
+          <div class="cat-image-row">
+            <img id="catImagePreview" alt="" style="display: none" />
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                onclick="document.getElementById('catImageFile').click()"
+              >
+                <i class="fas fa-upload"></i> Choose image
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                id="catImageRemove"
+                style="display: none"
+                onclick="removeCategoryImage()"
+              >
+                <i class="fas fa-trash"></i> Remove
+              </button>
+            </div>
+            <input
+              type="file"
+              id="catImageFile"
+              accept="image/png,image/jpeg,image/webp"
+              style="display: none"
+              onchange="onCategoryImagePicked(this)"
+            />
+          </div>
+          <div class="field-hint">JPG, PNG or WebP, up to 4 MB.</div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('categoryModal')"
+          >
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            id="catSaveBtn"
+            onclick="saveCategory()"
+          >
+            <i class="fas fa-check"></i> Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product -->
+    <div class="modal-overlay" id="productModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3 id="productModalTitle">Add Item</h3>
+          <div class="modal-close" onclick="closeModal('productModal')">
+            <i class="fas fa-xmark"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Title</label>
+          <input
+            type="text"
+            id="pTitle"
+            placeholder="e.g. Dell Inspiron 15 Laptop Battery"
+            maxlength="255"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>SKU</label>
+            <input
+              type="text"
+              id="pSku"
+              placeholder="Unique code"
+              maxlength="64"
+            />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="pCategory"></select>
+          </div>
+        </div>
+        <div class="form-row three">
+          <div class="form-group">
+            <label>Price (₹)</label>
+            <input
+              type="number"
+              id="pPrice"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+            />
+          </div>
+          <div class="form-group">
+            <label>Compare-at price (₹)</label>
+            <input
+              type="number"
+              id="pCompare"
+              min="0"
+              step="0.01"
+              placeholder="Optional MRP"
+            />
+          </div>
+          <div class="form-group">
+            <label>Stock</label>
+            <input type="number" id="pStock" min="0" step="1" value="0" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Brand / Vendor</label>
+            <input
+              type="text"
+              id="pVendor"
+              placeholder="Optional"
+              maxlength="150"
+            />
+          </div>
+          <div class="form-group">
+            <label>Tags</label>
+            <input
+              type="text"
+              id="pTags"
+              placeholder="comma, separated, tags"
+            />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            id="pDescription"
+            rows="4"
+            placeholder="Details shown on the product page"
+          ></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Visible in store</label>
+            <div class="toggle-group">
+              <label class="toggle"
+                ><input type="checkbox" id="pActive" checked /><span
+                  class="toggle-slider"
+                ></span
+              ></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Best seller</label>
+            <div class="toggle-group">
+              <label class="toggle"
+                ><input type="checkbox" id="pBest" /><span
+                  class="toggle-slider"
+                ></span
+              ></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0">
+          <label>Images</label>
+          <div
+            class="upload-area"
+            onclick="document.getElementById('pImageFiles').click()"
+          >
+            <i class="fas fa-cloud-arrow-up"></i>
+            <p>Click to add images</p>
+            <small
+              >JPG, PNG or WebP · up to 4 MB each · max 10 per item. The first
+              one is the main image.</small
+            >
+          </div>
+          <input
+            type="file"
+            id="pImageFiles"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            style="display: none"
+            onchange="onProductImagesPicked(this)"
+          />
+          <div class="img-grid" id="pImages"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('productModal')"
+          >
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="pSaveBtn" onclick="saveProduct()">
+            <i class="fas fa-check"></i> Save Item
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock -->
+    <div class="modal-overlay" id="stockModal">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3>Update Stock</h3>
+          <div class="modal-close" onclick="closeModal('stockModal')">
+            <i class="fas fa-xmark"></i>
+          </div>
+        </div>
+        <p
+          id="stockModalItem"
+          style="font-size: 13px; color: var(--text2); margin-bottom: 18px"
+        ></p>
+        <div class="form-group">
+          <label>Action</label>
+          <select id="stockMode">
+            <option value="set">Set stock to</option>
+            <option value="adjust">Add / remove (use − to remove)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="stockValue" step="1" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('stockModal')">
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            id="stockSaveBtn"
+            onclick="saveStock()"
+          >
+            Update
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm -->
+    <div class="modal-overlay" id="confirmModal" style="z-index: 1100">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h3 id="confirmTitle">Are you sure?</h3>
+          <div class="modal-close" onclick="resolveConfirm(false)">
+            <i class="fas fa-xmark"></i>
+          </div>
+        </div>
+        <p
+          id="confirmMessage"
+          style="font-size: 14px; color: var(--text2); line-height: 1.6"
+        ></p>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="resolveConfirm(false)">
+            Cancel
+          </button>
+          <button
+            class="btn btn-danger"
+            id="confirmOk"
+            onclick="resolveConfirm(true)"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+  </body>
+</html>
